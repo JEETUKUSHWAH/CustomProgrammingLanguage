@@ -1,4 +1,10 @@
 package compiler.parsetree;
 
-public class Program {
+import java.util.List;
+
+public record Program(List<Statement> statements) {
+
+    public Program {
+        statements = List.copyOf(statements);
+    }
 }
