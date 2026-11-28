@@ -42,7 +42,10 @@ public class Parser {
         if (match(CONTINUE)) return new Statement.Continue(previous());
         if (match(RETURN)) {
             Token keyword = previous();
-            return new Statement.Return(keyword, check(NEWLINE) ? null : expression());
+            return new Statement.Return(
+                    keyword,
+                    check(NEWLINE) ? null : expression()
+            );
         }
         if (match(CONST)) return declaration(true);
         if (isType(peek().type()) || check(LET)) return declaration(false);

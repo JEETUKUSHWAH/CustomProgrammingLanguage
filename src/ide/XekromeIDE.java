@@ -1,6 +1,8 @@
 package ide;
 
 import compiler.CompilerService;
+import compiler.interpreter.NovaInterpreter;
+import compiler.runtime.NativeBuildService;
 import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.text.*;
@@ -8,7 +10,6 @@ import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.nio.file.*;
 import java.util.regex.*;
-import compiler.NovaCompiler;
 
 public class XekromeIDE extends JFrame {
     private final JTextPane editor = new JTextPane();
@@ -16,6 +17,7 @@ public class XekromeIDE extends JFrame {
     private final JTextArea inputArea = new JTextArea(4, 20);
     private final JTextArea numbers = new JTextArea("1");
     private final JButton run = new JButton("Run");
+    private final JButton build = new JButton("Build EXE");
     private Path file;
     private boolean dirty;
     private boolean loading;
@@ -73,6 +75,9 @@ public class XekromeIDE extends JFrame {
 
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT));
         toolbar.add(run);
+        toolbar.add(build);
+        run.setToolTipText("Run using the Java interpreter (no G++ or EXE)");
+        build.setToolTipText("Compile with Windows G++ without running the executable");
         add(toolbar, BorderLayout.NORTH);
         add(split, BorderLayout.CENTER);
         setJMenuBar(createMenu());
@@ -91,17 +96,13 @@ public class XekromeIDE extends JFrame {
 
         load("shuru\n    ank x = 10 + 20 * 3\n    chap_de @ \"Result: \" @ x\nant\n", null);
 
-
         run.addActionListener(e -> {
-
             String source = editor.getText();
             String input = inputArea.getText();
-
             run.setEnabled(false);
+            build.setEnabled(false);
             console.setText("Running...\n");
-
             new SwingWorker<String, Void>() {
-
                 @Override
                 protected String doInBackground() {
                     return compiler.compileAndRun(source, input);
@@ -115,11 +116,40 @@ public class XekromeIDE extends JFrame {
                         console.setText(ex.toString());
                     } finally {
                         run.setEnabled(true);
+                        build.setEnabled(true);
                     }
                 }
-
             }.execute();
         });
+        build.addActionListener(e -> buildExecutable());
+    }
+
+    private void buildExecutable() {
+        JFileChooser picker = new JFileChooser();
+        picker.setDialogTitle("Build Windows executable (does not run)");
+        picker.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Executable (*.exe)", "exe"));
+        if (picker.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return;
+        Path selected = picker.getSelectedFile().toPath();
+        if (!selected.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".exe"))
+            selected = Path.of(selected + ".exe");
+        final Path target = selected;
+        boolean replace = Files.exists(target);
+        if (replace && JOptionPane.showConfirmDialog(this, "Overwrite existing executable?", "Build EXE",
+                JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+        String source = editor.getText();
+        run.setEnabled(false);
+        build.setEnabled(false);
+        console.setText("Building executable...\n");
+        new SwingWorker<String, Void>() {
+            @Override protected String doInBackground() {
+                return new NativeBuildService().build(source, target, replace);
+            }
+            @Override protected void done() {
+                try { console.setText(get()); }
+                catch (Exception ex) { console.setText(ex.toString()); }
+                finally { run.setEnabled(true); build.setEnabled(true); }
+            }
+        }.execute();
     }
 
     private JMenuBar createMenu() {
@@ -140,7 +170,7 @@ public class XekromeIDE extends JFrame {
     private void addItem(JMenu menu, String name, int key, Runnable task) {
         JMenuItem item = new JMenuItem(name);
         item.setAccelerator(KeyStroke.getKeyStroke(
-            key, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()
+                key, Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()
         ));
         item.addActionListener(e -> task.run());
         menu.add(item);
@@ -159,7 +189,7 @@ public class XekromeIDE extends JFrame {
 
     private void title() {
         setTitle("XekromeIDE - " + (file == null ? "Untitled" : file.getFileName())
-            + (dirty ? " *" : ""));
+                + (dirty ? " *" : ""));
     }
 
     private void changed() {
@@ -200,10 +230,10 @@ public class XekromeIDE extends JFrame {
     private boolean canDiscard() {
         if (!dirty) return true;
         int choice = JOptionPane.showConfirmDialog(
-            this, "Save changes?", "Unsaved file", JOptionPane.YES_NO_CANCEL_OPTION
+                this, "Save changes?", "Unsaved file", JOptionPane.YES_NO_CANCEL_OPTION
         );
         return choice == JOptionPane.NO_OPTION
-            || (choice == JOptionPane.YES_OPTION && save(false));
+                || (choice == JOptionPane.YES_OPTION && save(false));
     }
 
     private void open() {
@@ -226,7 +256,7 @@ public class XekromeIDE extends JFrame {
             target = picker.getSelectedFile().toPath();
             if (!target.toString().endsWith(".nova")) target = Path.of(target + ".nova");
             if (Files.exists(target) && JOptionPane.showConfirmDialog(
-                this, "Overwrite existing file?", "Save", JOptionPane.YES_NO_OPTION
+                    this, "Overwrite existing file?", "Save", JOptionPane.YES_NO_OPTION
             ) != JOptionPane.YES_OPTION) return false;
         }
         try {
@@ -247,8 +277,7 @@ public class XekromeIDE extends JFrame {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() ->
-                new XekromeIDE(new NovaCompiler())
-                        .setVisible(true)
+                new XekromeIDE(new NovaInterpreter()).setVisible(true)
         );
     }
 }

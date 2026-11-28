@@ -26,7 +26,7 @@ public class Lexer {
             Map.entry("value_le", INPUT), Map.entry("bool", BOOL),
             Map.entry("jari_rakh", CONTINUE),
             Map.entry("sahi", TRUE),
-            Map.entry("galat", FALSE)
+            Map.entry("galat", FALSE), Map.entry("bapas_kar", RETURN)
     );
 
     public Lexer(String source) {
