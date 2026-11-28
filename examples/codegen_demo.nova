@@ -1,0 +1,11 @@
+shuru
+    ank a = 10
+    ank b = 20
+    maan_le result = a + b
+    agar (result > 20) ->
+        chap_de @ "Result: " @ result @ "\n"
+    <-
+    iske_liye (ank i = 1, i <= 3, i = i + 1) ->
+        chap_de @ i @ "\n"
+    <-
+ant

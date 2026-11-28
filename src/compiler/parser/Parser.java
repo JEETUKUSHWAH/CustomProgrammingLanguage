@@ -35,6 +35,15 @@ public class Parser {
     }
 
     private Statement statement() {
+        if (match(IF)) return ifStatement();
+        if (match(WHILE)) return whileStatement();
+        if (match(FOR)) return forStatement();
+        if (match(BREAK)) return new Statement.Break(previous());
+        if (match(CONTINUE)) return new Statement.Continue(previous());
+        if (match(RETURN)) {
+            Token keyword = previous();
+            return new Statement.Return(keyword, check(NEWLINE) ? null : expression());
+        }
         if (match(CONST)) return declaration(true);
         if (isType(peek().type()) || check(LET)) return declaration(false);
         if (match(PRINT)) {
@@ -50,11 +59,68 @@ public class Parser {
             return new Statement.Input(names);
         }
         if (match(IDENTIFIER)) {
-            Token name = previous();
-            consume(EQUAL, "Expected '=' after variable name");
-            return new Statement.Assignment(name, expression());
+            return assignment(previous());
         }
-        throw error(peek(), "Expected a declaration, assignment, input or output statement");
+        throw error(peek(), "Expected a statement");
+    }
+
+    private Statement.Assignment assignment(Token name) {
+        consume(EQUAL, "Expected '=' after variable name");
+        return new Statement.Assignment(name, expression());
+    }
+
+    private Statement.Block block() {
+        consume(LEFT_BRACE, "Expected '->'");
+        consume(NEWLINE, "Expected newline after '->'");
+        skipNewlines();
+        List<Statement> statements = new ArrayList<>();
+        while (!check(RIGHT_BRACE) && !check(END) && !check(EOF)) {
+            statements.add(statement());
+            consume(NEWLINE, "Expected newline after statement");
+            skipNewlines();
+        }
+        consume(RIGHT_BRACE, "Expected '<-' to close block");
+        return new Statement.Block(statements);
+    }
+
+    private Expression condition() {
+        consume(LEFT_PAREN, "Expected '('");
+        Expression value = expression();
+        consume(RIGHT_PAREN, "Expected ')'");
+        return value;
+    }
+
+    private Statement.If ifStatement() {
+        Expression test = condition();
+        Statement.Block thenBranch = block();
+        Statement.Block elseBranch = null;
+        // Look for an optional else across blank lines. Restore the
+        // cursor if there is no else, preserving the statement newline.
+        int afterThen = current;
+        skipNewlines();
+        if (match(ELSE)) elseBranch = block();
+        else current = afterThen;
+        return new Statement.If(test, thenBranch, elseBranch);
+    }
+
+    private Statement.While whileStatement() {
+        return new Statement.While(condition(), block());
+    }
+
+    private Statement.For forStatement() {
+        consume(LEFT_PAREN, "Expected '(' after 'iske_liye'");
+        Statement initializer;
+        if (isType(peek().type()) || check(LET)) {
+            initializer = declaration(false);
+        } else {
+            initializer = assignment(consume(IDENTIFIER, "Expected loop initializer"));
+        }
+        consume(COMMA, "Expected ',' after loop initializer");
+        Expression test = expression();
+        consume(COMMA, "Expected ',' after loop condition");
+        Statement.Assignment update = assignment(consume(IDENTIFIER, "Expected loop update variable"));
+        consume(RIGHT_PAREN, "Expected ')' after loop update");
+        return new Statement.For(initializer, test, update, block());
     }
 
     private Statement declaration(boolean constant) {
@@ -140,4 +206,3 @@ public class Parser {
         return new IllegalArgumentException("Parser error at " + token.line() + ":" + token.column() + ": " + message);
     }
 }
-
