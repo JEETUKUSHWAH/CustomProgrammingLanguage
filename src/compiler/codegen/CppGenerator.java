@@ -10,7 +10,7 @@ import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-/** Emits C++17 from a Nova parsetree after validating it. */
+/** Emits C++17 from a xecrom parsetree after validating it. */
 public final class CppGenerator {
     private Map<Statement.Declaration, DataType> declarationTypes;
     private Map<Expression, DataType> expressionTypes;
@@ -120,7 +120,7 @@ public final class CppGenerator {
     private String identifier(Token token) {
         // Escape underscores to avoid reserved C++ double-underscore identifiers.
         String name = token.lexeme();
-        return (name.startsWith("_") ? "nova_hidden" : "nova_v_")
+        return (name.startsWith("_") ? "xecrom_hidden" : "xecrom_v_")
                 + name.replace("_", "_u");
     }
 

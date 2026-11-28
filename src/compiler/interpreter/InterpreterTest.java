@@ -7,7 +7,7 @@ import java.util.Objects;
 
 /** Interpreter regression suite; no external test libraries required. */
 public final class InterpreterTest {
-    private static final NovaInterpreter compiler = new NovaInterpreter();
+    private static final XecromInterpreter compiler = new XecromInterpreter();
     private static int passed, total;
 
     private static void test(String name, String body, String input,
@@ -77,7 +77,7 @@ public final class InterpreterTest {
         test("String growth limit", "sabdh s = \"a\"\njab_tak (sahi) ->\ns = s + s\n<-", "", EXECUTION, "", "String size limit", null);
         String chunk = "x".repeat(1024);
         test("Output cap", "jab_tak (sahi) ->\nchap_de @ \"" + chunk + "\"\n<-", "", EXECUTION, chunk.repeat(1024), "Output limit", null);
-        var timed = new NovaInterpreter(1).run("shuru\njab_tak (sahi) ->\n<-\nant", "");
+        var timed = new XecromInterpreter(1).run("shuru\njab_tak (sahi) ->\n<-\nant", "");
         total++;
         if (timed.stage() == EXECUTION && timed.diagnostic().contains("timed out")) {
             passed++; System.out.println("PASS: Time limit");

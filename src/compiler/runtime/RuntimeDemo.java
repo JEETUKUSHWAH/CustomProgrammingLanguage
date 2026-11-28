@@ -1,6 +1,6 @@
 package compiler.runtime;
 
-import compiler.NovaCompiler;
+import compiler.XecromCompiler;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -15,7 +15,7 @@ public final class RuntimeDemo {
                 ant
                 """;
         String input = args.length > 1 ? Files.readString(Path.of(args[1])) : "10 20\n";
-        var result = new NovaCompiler().run(source, input);
+        var result = new XecromCompiler().run(source, input);
         System.out.print(result.consoleText());
         if (!result.success()) System.exit(1);
     }

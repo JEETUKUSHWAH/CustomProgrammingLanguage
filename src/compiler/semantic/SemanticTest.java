@@ -57,7 +57,7 @@ public final class SemanticTest {
         invalid("maan_le x = khali", "non-null initializer");
         invalid("bapas_kar \"hi\"", "requires an ank exit code");
         invalid("lamba_ank x = 9223372036854775808", "exceeds signed 64-bit range");
-        Program p = parse("maan_le x = 10 + 20 * 3\nmaan_le s = \"Nova\"\nmaan_le d = 2.5");
+        Program p = parse("maan_le x = 10 + 20 * 3\nmaan_le s = \"Xecrom\"\nmaan_le d = 2.5");
         SemanticAnalyzer a = new SemanticAnalyzer();
         a.analyze(p);
         DataType[] expected = {DataType.INT, DataType.STRING, DataType.DOUBLE};

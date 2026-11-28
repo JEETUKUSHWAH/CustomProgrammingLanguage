@@ -10,7 +10,7 @@ public final class NativeBuildTest {
     }
     public static void main(String[] args) throws Exception {
         var service = new NativeBuildService();
-        Path dir = Files.createTempDirectory("nova-build-test-");
+        Path dir = Files.createTempDirectory("xecrom-build-test-");
         Path target = dir.resolve("hello.exe");
         try {
             String valid = "shuru\nchap_de @ \"Namaste\"\nant\n";

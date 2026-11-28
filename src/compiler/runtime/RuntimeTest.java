@@ -1,6 +1,6 @@
 package compiler.runtime;
 
-import compiler.NovaCompiler;
+import compiler.XecromCompiler;
 import compiler.CompilerService;
 import compiler.CompilationResult.Stage;
 import java.nio.file.*;
@@ -14,7 +14,7 @@ public final class RuntimeTest {
     }
     private static String program(String body) { return "shuru\n" + body + "\nant\n"; }
     public static void main(String[] args) throws Exception {
-        NovaCompiler c = new NovaCompiler("g++", 30_000, 800);
+        XecromCompiler c = new XecromCompiler("g++", 30_000, 800);
         var hello = c.run(program("chap_de @ \"Namaste\""), "");
         check(hello.success() && hello.output().equals("Namaste"), hello.toString());
         check(hello.generatedCpp().contains("std::cout"), "Missing generated C++");
@@ -38,12 +38,12 @@ public final class RuntimeTest {
         check(timeout.stage() == Stage.EXECUTION && timeout.diagnostic().contains("timed out"), timeout.toString());
         var flood = c.run(program("jab_tak (sahi) ->\nchap_de @ \"0123456789012345678901234567890123456789\"\n<-"), "");
         check(flood.stage() == Stage.EXECUTION && flood.diagnostic().contains("Output exceeded"), flood.diagnostic());
-        var missingGpp = new NovaCompiler("nova-nonexistent-gpp-xyz", 1000, 1000).run(program("chap_de @ 1"), "");
+        var missingGpp = new XecromCompiler("xecrom-nonexistent-gpp-xyz", 1000, 1000).run(program("chap_de @ 1"), "");
         check(missingGpp.stage() == Stage.NATIVE_COMPILATION && missingGpp.diagnostic().contains("PATH"), missingGpp.toString());
         CompilerService service = c;
         check(service.compileAndRun(program("chap_de @ 42")).equals("42"), "Legacy interface failed");
         check(service.compileAndRun(program("ank x\nvalue_le $ x\nchap_de @ x"), "9\n").equals("9"), "Input overload failed");
-        Path dir = Files.createTempDirectory("nova-bad-cpp-");
+        Path dir = Files.createTempDirectory("xecrom-bad-cpp-");
         try {
             Path cpp = dir.resolve("bad.cpp");
             Files.writeString(cpp, "not valid cpp!");

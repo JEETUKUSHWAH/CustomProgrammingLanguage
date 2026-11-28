@@ -11,13 +11,13 @@ import java.util.Comparator;
 import static compiler.CompilationResult.Stage;
 
 /** Stateless facade: one invocation = one isolated temporary workspace. Not a security sandbox. */
-public final class NovaCompiler implements CompilerService {
+public final class XecromCompiler implements CompilerService {
     private final String gpp;
     private final long compileTimeoutMillis, runTimeoutMillis;
 
-    public NovaCompiler() { this("g++", 30_000, 5_000); }
+    public XecromCompiler() { this("g++", 30_000, 5_000); }
 
-    public NovaCompiler(String gpp, long compileTimeoutMillis, long runTimeoutMillis) {
+    public XecromCompiler(String gpp, long compileTimeoutMillis, long runTimeoutMillis) {
         if (compileTimeoutMillis <= 0 || runTimeoutMillis <= 0)
             throw new IllegalArgumentException("Timeouts must be positive");
         this.gpp = java.util.Objects.requireNonNull(gpp);
@@ -44,7 +44,7 @@ public final class NovaCompiler implements CompilerService {
         Path dir = null;
         Stage stage = Stage.SYSTEM;
         try {
-            dir = Files.createTempDirectory("nova-run-");
+            dir = Files.createTempDirectory("xecrom-run-");
             Path source = dir.resolve("main.cpp");
             Path executable = dir.resolve("main.exe");
             Path stdin = dir.resolve("input.txt");

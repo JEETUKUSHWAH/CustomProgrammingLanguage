@@ -18,7 +18,7 @@ public final class NativeBuildService {
         try {
             destination = destination.toAbsolutePath().normalize();
             if (Files.exists(destination) && !replace) return "Error [BUILD]: Destination already exists";
-            dir = Files.createTempDirectory(destination.getParent(), ".nova-build-");
+            dir = Files.createTempDirectory(destination.getParent(), ".xecrom-build-");
             Path cppFile = dir.resolve("main.cpp"), exe = dir.resolve("main.exe");
             Files.writeString(cppFile, cpp);
             var result = new NativeCompiler("g++", 30_000).compile(cppFile, exe);

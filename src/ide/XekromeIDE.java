@@ -1,7 +1,7 @@
 package ide;
 
 import compiler.CompilerService;
-import compiler.interpreter.NovaInterpreter;
+import compiler.interpreter.XecromInterpreter;
 import compiler.runtime.NativeBuildService;
 import javax.swing.*;
 import javax.swing.event.*;
@@ -254,7 +254,7 @@ public class XekromeIDE extends JFrame {
             JFileChooser picker = new JFileChooser();
             if (picker.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) return false;
             target = picker.getSelectedFile().toPath();
-            if (!target.toString().endsWith(".nova")) target = Path.of(target + ".nova");
+            if (!target.toString().endsWith(".xecrom")) target = Path.of(target + ".xecrom");
             if (Files.exists(target) && JOptionPane.showConfirmDialog(
                     this, "Overwrite existing file?", "Save", JOptionPane.YES_NO_OPTION
             ) != JOptionPane.YES_OPTION) return false;
@@ -277,7 +277,7 @@ public class XekromeIDE extends JFrame {
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() ->
-                new XekromeIDE(new NovaInterpreter()).setVisible(true)
+                new XekromeIDE(new XecromInterpreter()).setVisible(true)
         );
     }
 }

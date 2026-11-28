@@ -9,10 +9,10 @@ import static compiler.CompilationResult.Stage;
 import java.nio.charset.StandardCharsets;
 
 /** IDE-compatible interpreter facade. Never invokes G++ or launches a process. */
-public final class NovaInterpreter implements CompilerService {
+public final class XecromInterpreter implements CompilerService {
     private final long timeoutMillis;
-    public NovaInterpreter() { this(5_000); }
-    public NovaInterpreter(long timeoutMillis) {
+    public XecromInterpreter() { this(5_000); }
+    public XecromInterpreter(long timeoutMillis) {
         if (timeoutMillis <= 0) throw new IllegalArgumentException("Timeout must be positive");
         this.timeoutMillis=timeoutMillis;
     }
