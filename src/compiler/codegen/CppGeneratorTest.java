@@ -62,10 +62,10 @@ public final class CppGeneratorTest {
         check("maan_le x = 0009\nek_saman lamba_ank big = 9876543210\nchap_de @ x @ big", "", "99876543210", "int nova_v_x = 9;", "const long long nova_v_big = 9876543210LL;");
         check("maan_le s = \"a\" + \"b\"\nchap_de @ s @ (\"a\" == \"a\")", "", "ab1", "std::string nova_v_s");
         check("ank n\nvalue_le $ n\nchap_de @ n + 1", "41\n", "42", "int nova_v_n{};", "std::cin >> nova_v_n;");
-        check("agar (false) ->\nchap_de @ \"wrong\"\n<-\nnahi_to ->\nchap_de @ \"right\"\n<-", "", "right", "if (false) {", "else {");
+        check("agar (galat) ->\nchap_de @ \"wrong\"\n<-\nnahi_to ->\nchap_de @ \"right\"\n<-", "", "right", "if (galat) {", "else {");
         check("ank i = 0\njab_tak (i < 3) ->\nchap_de @ i\ni = i + 1\n<-", "", "012", "while ((nova_v_i < 3)) {");
         check("iske_liye (ank i = 0, i < 6, i = i + 1) ->\nagar (i == 2) ->\njar_rakh\n<-\nagar (i == 4) ->\nrukja\n<-\nchap_de @ i\n<-", "", "013", "for (int nova_v_i = 0;", "continue;", "break;");
-        check("point_me f = 1.5\nbda_ank d = 2.5\nakshar c = 'A'\nbool ok = true\nchap_de @ f + d @ c @ ok", "", "4A1", "float nova_v_f", "double nova_v_d", "char nova_v_c", "bool nova_v_ok");
+        check("point_me f = 1.5\nbda_ank d = 2.5\nakshar c = 'A'\nbool ok = sahi\nchap_de @ f + d @ c @ ok", "", "4A1", "float nova_v_f", "double nova_v_d", "char nova_v_c", "bool nova_v_ok");
         check("ank class = 1\nank _x = 2\nank x__y = 3\nank x_uy = 4\nchap_de @ class @ _x @ x__y @ x_uy", "", "1234", "nova_v_class", "nova_hidden_ux", "nova_v_x_u_uy");
         check("chap_de @ \"नमस्ते\\n\" @ '\\'' @ \"\\\"\\\\\"", "", "नमस्ते\n'\"\\", "std::string(");
         check("chap_de @ - -5\nbapas_kar\nchap_de @ 10", "", "5", "(- (- 5))", "return 0;");

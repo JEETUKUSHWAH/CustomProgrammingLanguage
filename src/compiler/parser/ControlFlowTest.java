@@ -21,7 +21,7 @@ public class ControlFlowTest {
                     iske_liye (ank i = 1, i <= 10, i = i + 1) ->
                 
                         agar (i == 5) ->
-                            jar_rakh
+                            jari_rakh
                         <-
                 
                         agar (i == 8) ->
@@ -47,11 +47,11 @@ public class ControlFlowTest {
         check(program.statements().getLast() instanceof Statement.Return r && r.value() != null, "return value");
         var nested = (Statement.While) parse("""
             shuru
-            jab_tak (true) ->
+            jab_tak (sahi) ->
                 agar (x > 5) ->
                     rukja
                 <-
-                jar_rakh
+                jari_rakh
             <-
             ant
             """).statements().getFirst();
@@ -59,16 +59,16 @@ public class ControlFlowTest {
         check(nestedIf.thenBranch().statements().getFirst() instanceof Statement.Break, "nested break");
         check(nestedIf.elseBranch() == null, "optional else");
         check(nested.body().statements().get(1) instanceof Statement.Continue, "continue after if");
-        check(parse("shuru\nagar (true) ->\n<- nahi_to ->\n<-\nant").statements().getFirst() instanceof Statement.If i && i.elseBranch() != null, "same-line else");
-        check(parse("shuru\nagar (true) ->\n<-\n\n\nnahi_to ->\n<-\nant").statements().getFirst() instanceof Statement.If i && i.elseBranch() != null, "blank lines before else");
+        check(parse("shuru\nagar (sahi) ->\n<- nahi_to ->\n<-\nant").statements().getFirst() instanceof Statement.If i && i.elseBranch() != null, "same-line else");
+        check(parse("shuru\nagar (sahi) ->\n<-\n\n\nnahi_to ->\n<-\nant").statements().getFirst() instanceof Statement.If i && i.elseBranch() != null, "blank lines before else");
         check(parse("shuru\niske_liye (i = 0, i < 5, i = i + 1) ->\n<-\nant").statements().getFirst() instanceof Statement.For f && f.initializer() instanceof Statement.Assignment, "assignment initializer");
         check(parse("shuru\nbapas_kar\nant").statements().getFirst() instanceof Statement.Return r && r.value() == null, "bare return");
-        invalid("shuru\nagar (true) ->\nchap_de @ 1\nant", "Expected '<-'");
-        invalid("shuru\njab_tak (true)\n<-\nant", "Expected '->'");
-        invalid("shuru\nagar (true ->\n<-\nant", "Expected ')'");
+        invalid("shuru\nagar (sahi) ->\nchap_de @ 1\nant", "Expected '<-'");
+        invalid("shuru\njab_tak (sahi)\n<-\nant", "Expected '->'");
+        invalid("shuru\nagar (sahi ->\n<-\nant", "Expected ')'");
         invalid("shuru\nnahi_to ->\n<-\nant", "Expected a statement");
         invalid("shuru\niske_liye (ank i = 0 i < 5, i = i + 1) ->\n<-\nant", "Expected ','");
-        invalid("shuru\nagar (true) -> chap_de @ 1\n<-\nant", "Expected newline");
+        invalid("shuru\nagar (sahi) -> chap_de @ 1\n<-\nant", "Expected newline");
         invalid("shuru\n<-\nant", "Expected a statement");
         System.out.println("All " + checks + " control-flow parser checks passed.");
     }

@@ -69,7 +69,7 @@ public final class SemanticAnalyzer {
                 if (loopDepth == 0) throw error(b.keyword(), "'rukja' is only allowed inside a loop");
             }
             case Statement.Continue c -> {
-                if (loopDepth == 0) throw error(c.keyword(), "'jar_rakh' is only allowed inside a loop");
+                if (loopDepth == 0) throw error(c.keyword(), "'jari_rakh' is only allowed inside a loop");
             }
             case Statement.Return r -> {
                 if (r.value() != null && typeOf(r.value()) != INT)

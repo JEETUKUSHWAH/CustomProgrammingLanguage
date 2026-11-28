@@ -18,7 +18,7 @@ public class LexerTest {
         check("ank x = 10\r\n// comment\r\nchap_de @ x", INT, IDENTIFIER, EQUAL, NUMBER, NEWLINE, NEWLINE, PRINT, OUTPUT_OP, IDENTIFIER, EOF);
         check("point_me a = 3.14\nakshar c = 'A'\nchap_de @ \"a\\n\"", FLOAT, IDENTIFIER, EQUAL, FLOAT_LITERAL, NEWLINE, CHAR, IDENTIFIER, EQUAL, CHAR_LITERAL, NEWLINE, PRINT, OUTPUT_OP, STRING_LITERAL, EOF);
         check("value_le $ x\nx < -5", INPUT, INPUT_OP, IDENTIFIER, NEWLINE, IDENTIFIER, LESS, MINUS, NUMBER, EOF);
-        check("shuru ant ank point_me akshar sabdh bda_ank lamba_ank khali ek_saman maan_le agar nahi_to jab_tak iske_liye rukja jar_rakh bapas_kar sabke_liye surakshit gupt chap_de value_le bool true false", START, END, INT, FLOAT, CHAR, STRING, DOUBLE, LONG, NULL, CONST, LET, IF, ELSE, WHILE, FOR, BREAK, CONTINUE, RETURN, PUBLIC, PROTECTED, PRIVATE, PRINT, INPUT, BOOL, TRUE, FALSE, EOF);
+        check("shuru ant ank point_me akshar sabdh bda_ank lamba_ank khali ek_saman maan_le agar nahi_to jab_tak iske_liye rukja jari_rakh bapas_kar sabke_liye surakshit gupt chap_de value_le bool sahi galat", START, END, INT, FLOAT, CHAR, STRING, DOUBLE, LONG, NULL, CONST, LET, IF, ELSE, WHILE, FOR, BREAK, CONTINUE, RETURN, PUBLIC, PROTECTED, PRIVATE, PRINT, INPUT, BOOL, TRUE, FALSE, EOF);
         reject("ank x = 1;", "newline");
         reject("{", "instead of braces");
         reject("'ab'", "closing single quote");

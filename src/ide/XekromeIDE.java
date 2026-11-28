@@ -2,213 +2,124 @@ package ide;
 
 import compiler.CompilerService;
 import javax.swing.*;
-import javax.swing.border.*;
 import javax.swing.event.*;
 import javax.swing.text.*;
 import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.KeyEvent;
 import java.nio.file.*;
 import java.util.regex.*;
+import compiler.NovaCompiler;
 
 public class XekromeIDE extends JFrame {
-    // Dark theme palette
-    private static final Color BG_EDITOR   = new Color(30, 30, 46);
-    private static final Color BG_GUTTER   = new Color(24, 24, 37);
-    private static final Color BG_CONSOLE  = new Color(17, 17, 27);
-    private static final Color BG_BAR      = new Color(24, 24, 37);
-    private static final Color BORDER_COL  = new Color(49, 50, 68);
-    private static final Color FG_TEXT     = new Color(205, 214, 244);
-    private static final Color FG_MUTED    = new Color(108, 112, 134);
-    private static final Color ACCENT_RUN  = new Color(166, 227, 161);
-    private static final Color ACCENT_BLUE = new Color(137, 180, 250);
-    private static final Color ACCENT_PURP = new Color(203, 166, 247);
-    private static final Color ACCENT_STR  = new Color(166, 227, 161);
-    private static final Color ACCENT_NUM  = new Color(250, 179, 135);
-    private static final Color ACCENT_OP   = new Color(249, 226, 175);
-
     private final JTextPane editor = new JTextPane();
     private final JTextArea console = new JTextArea();
-    private final JTextArea numbers = new JTextArea(" 1 ");
+    private final JTextArea inputArea = new JTextArea(4, 20);
+    private final JTextArea numbers = new JTextArea("1");
     private final JButton run = new JButton("Run");
-    private final JButton clear = new JButton("Clear");
-    private final JLabel statusLabel = new JLabel("Ready");
-    private final JLabel cursorLabel = new JLabel("Ln 1, Col 1");
-
     private Path file;
     private boolean dirty;
     private boolean loading;
 
     private final Pattern syntax = Pattern.compile(
-        "\"(?:[^\"\\\\]|\\\\.)*\"" +
-        "|'(?:[^'\\\\]|\\\\.)*'" +
-        "|//[^\\r\\n]*" +
-        "|->|<-|[@$]" +
-        "|\\b(?:agar|nahi_to|jab_tak|iske_liye|rukja|jar_rakh|bapas_kar)\\b" +
-        "|\\b(?:shuru|ant|ank|point_me|akshar|sabdh|bda_ank|lamba_ank|khali|" +
-        "ek_saman|maan_le|sabke_liye|surakshit|gupt|chap_de|value_le|bool|true|false)\\b" +
-        "|\\b[0-9]+(?:\\.[0-9]+)?\\b"
+            "\"(?:[^\"\\\\]|\\\\.)*\"" +
+                    "|'(?:[^'\\\\]|\\\\.)*'" +
+                    "|//[^\\r\\n]*" +
+                    "|->|<-|[@$]" +
+                    "|\\b(?:shuru|ant|ank|point_me|akshar|sabdh|bda_ank|lamba_ank|khali|" +
+                    "ek_saman|maan_le|agar|nahi_to|jab_tak|iske_liye|rukja|jari_rakh|bapas_kar|" +
+                    "sabke_liye|surakshit|gupt|chap_de|value_le|bool|sahi|galat)\\b"
     );
 
     public XekromeIDE(CompilerService compiler) {
         super("XekromeIDE");
-        setSize(980, 660);
-        setMinimumSize(new Dimension(640, 420));
+        setSize(900, 600);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
 
-        Font mono = new Font(Font.MONOSPACED, Font.PLAIN, 15);
-        Font uiFont = new Font(Font.SANS_SERIF, Font.PLAIN, 12);
-
-        // Editor setup
-        editor.setFont(mono);
-        editor.setBackground(BG_EDITOR);
-        editor.setForeground(FG_TEXT);
-        editor.setCaretColor(new Color(245, 224, 220));
-        editor.setSelectionColor(new Color(69, 71, 90));
-        editor.setSelectedTextColor(FG_TEXT);
-        editor.setBorder(new EmptyBorder(10, 12, 10, 12));
-
-        // Gutter setup
-        numbers.setFont(mono);
+        Font font = new Font(Font.MONOSPACED, Font.PLAIN, 16);
+        editor.setFont(font);
+        console.setFont(font);
+        console.setEditable(false);
+        inputArea.setFont(font);
+        inputArea.setToolTipText("Enter all value_le input before clicking Run");
+        numbers.setFont(font);
         numbers.setEditable(false);
         numbers.setFocusable(false);
-        numbers.setBackground(BG_GUTTER);
-        numbers.setForeground(FG_MUTED);
-        numbers.setBorder(BorderFactory.createCompoundBorder(
-            new MatteBorder(0, 0, 0, 1, BORDER_COL),
-            new EmptyBorder(10, 8, 10, 8)
-        ));
+        numbers.setBackground(new Color(235, 235, 235));
 
-        // Console setup
-        console.setFont(mono);
-        console.setEditable(false);
-        console.setBackground(BG_CONSOLE);
-        console.setForeground(new Color(166, 173, 200));
-        console.setCaretColor(FG_TEXT);
-        console.setBorder(new EmptyBorder(10, 12, 10, 12));
+        JScrollPane code = new JScrollPane(editor);
+        code.setRowHeaderView(numbers);
 
-        JScrollPane codeScroll = new JScrollPane(editor);
-        codeScroll.setRowHeaderView(numbers);
-        codeScroll.setBorder(BorderFactory.createEmptyBorder());
-        codeScroll.getViewport().setBackground(BG_EDITOR);
+        JPanel inputPanel = new JPanel(new BorderLayout(0, 4));
+        inputPanel.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
+        inputPanel.add(new JLabel("Program input (before Run)"), BorderLayout.NORTH);
+        inputPanel.add(new JScrollPane(inputArea), BorderLayout.CENTER);
 
-        JScrollPane consoleScroll = new JScrollPane(console);
-        consoleScroll.setBorder(new MatteBorder(1, 0, 0, 0, BORDER_COL));
-        consoleScroll.getViewport().setBackground(BG_CONSOLE);
+        JPanel outputPanel = new JPanel(new BorderLayout(0, 4));
+        outputPanel.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
+        outputPanel.add(new JLabel("Output / Errors"), BorderLayout.NORTH);
+        outputPanel.add(new JScrollPane(console), BorderLayout.CENTER);
 
-        JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, codeScroll, consoleScroll);
-        split.setResizeWeight(0.72);
-        split.setDividerSize(5);
-        split.setBorder(BorderFactory.createEmptyBorder());
-        split.setBackground(BORDER_COL);
+        JSplitPane io = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,
+                inputPanel, outputPanel);
+        io.setResizeWeight(0.3);
 
-        // Toolbar
-        JPanel toolbar = new JPanel(new BorderLayout());
-        toolbar.setBackground(BG_BAR);
-        toolbar.setBorder(BorderFactory.createCompoundBorder(
-            new MatteBorder(0, 0, 1, 0, BORDER_COL),
-            new EmptyBorder(6, 10, 6, 10)
-        ));
+        JSplitPane split = new JSplitPane(
+                JSplitPane.VERTICAL_SPLIT,
+                code,
+                io
+        );
+        split.setResizeWeight(0.7);
 
-        JPanel leftBtns = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        leftBtns.setOpaque(false);
-
-        styleButton(run, ACCENT_RUN, new Color(17, 17, 27), true);
-        run.setToolTipText("Run program (Ctrl/Cmd + Enter)");
-        styleButton(clear, new Color(49, 50, 68), FG_TEXT, false);
-        clear.setToolTipText("Clear console output");
-
-        leftBtns.add(run);
-        leftBtns.add(clear);
-
-        JLabel badge = new JLabel("NOVA");
-        badge.setFont(uiFont.deriveFont(Font.BOLD, 11f));
-        badge.setForeground(FG_MUTED);
-        toolbar.add(leftBtns, BorderLayout.WEST);
-        toolbar.add(badge, BorderLayout.EAST);
-
-        // Status bar
-        JPanel statusBar = new JPanel(new BorderLayout());
-        statusBar.setBackground(BG_BAR);
-        statusBar.setBorder(BorderFactory.createCompoundBorder(
-            new MatteBorder(1, 0, 0, 0, BORDER_COL),
-            new EmptyBorder(4, 12, 4, 12)
-        ));
-        statusLabel.setFont(uiFont);
-        statusLabel.setForeground(FG_MUTED);
-        cursorLabel.setFont(uiFont);
-        cursorLabel.setForeground(FG_MUTED);
-        statusBar.add(statusLabel, BorderLayout.WEST);
-        statusBar.add(cursorLabel, BorderLayout.EAST);
-
+        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        toolbar.add(run);
         add(toolbar, BorderLayout.NORTH);
         add(split, BorderLayout.CENTER);
-        add(statusBar, BorderLayout.SOUTH);
         setJMenuBar(createMenu());
 
-        // Listeners
         editor.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { changed(); }
             public void removeUpdate(DocumentEvent e) { changed(); }
             public void changedUpdate(DocumentEvent e) { }
         });
 
-        editor.addCaretListener(e -> updateCursor());
-
-        // Ctrl/Cmd + Enter to Run
-        int mask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
-        editor.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, mask), "runNova");
-        editor.getActionMap().put("runNova", new AbstractAction() {
-            public void actionPerformed(ActionEvent e) {
-                if (run.isEnabled()) run.doClick();
-            }
-        });
-
-        addWindowListener(new WindowAdapter() {
-            public void windowClosing(WindowEvent e) {
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowClosing(java.awt.event.WindowEvent e) {
                 if (canDiscard()) dispose();
             }
         });
 
-        clear.addActionListener(e -> console.setText(""));
+        load("shuru\n    ank x = 10 + 20 * 3\n    chap_de @ \"Result: \" @ x\nant\n", null);
+
 
         run.addActionListener(e -> {
+
             String source = editor.getText();
+            String input = inputArea.getText();
+
             run.setEnabled(false);
-            statusLabel.setText("Running...");
             console.setText("Running...\n");
 
             new SwingWorker<String, Void>() {
+
                 @Override
                 protected String doInBackground() {
-                    return compiler.compileAndRun(source);
+                    return compiler.compileAndRun(source, input);
                 }
 
                 @Override
                 protected void done() {
                     try {
                         console.setText(get());
-                        statusLabel.setText("Finished");
                     } catch (Exception ex) {
                         console.setText(ex.toString());
-                        statusLabel.setText("Error");
                     } finally {
                         run.setEnabled(true);
                     }
                 }
+
             }.execute();
         });
-
-        load("shuru\n    ank x = 10 + 20 * 3\n    chap_de @ \"Result: \" @ x\nant\n", null);
-    }
-
-    private void styleButton(JButton btn, Color bg, Color fg, boolean bold) {
-        btn.setBackground(bg);
-        btn.setForeground(fg);
-        btn.setFocusPainted(false);
-        btn.setBorder(new EmptyBorder(6, 14, 6, 14));
-        btn.setFont(new Font(Font.SANS_SERIF, bold ? Font.BOLD : Font.PLAIN, 12));
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
     private JMenuBar createMenu() {
@@ -243,8 +154,6 @@ public class XekromeIDE extends JFrame {
         file = path;
         dirty = false;
         title();
-        statusLabel.setText(path == null ? "New buffer" : "Opened " + path.getFileName());
-        updateCursor();
         refresh();
     }
 
@@ -261,52 +170,30 @@ public class XekromeIDE extends JFrame {
         SwingUtilities.invokeLater(this::refresh);
     }
 
-    private void updateCursor() {
-        int pos = editor.getCaretPosition();
-        Element root = editor.getDocument().getDefaultRootElement();
-        int line = root.getElementIndex(pos) + 1;
-        int col = pos - root.getElement(line - 1).getStartOffset() + 1;
-        cursorLabel.setText("Ln " + line + ", Col " + col);
-    }
-
     private void refresh() {
         String text = editor.getText();
         int count = text.split("\\R", -1).length;
         StringBuilder lines = new StringBuilder();
-        for (int i = 1; i <= count; i++) {
-            lines.append(' ').append(i).append(" \n");
-        }
+        for (int i = 1; i <= count; i++) lines.append(i).append('\n');
         numbers.setText(lines.toString());
 
         StyledDocument doc = editor.getStyledDocument();
-        doc.setCharacterAttributes(0, doc.getLength(), style(FG_TEXT, false, false), true);
-
+        doc.setCharacterAttributes(0, doc.getLength(), color(Color.BLACK), true);
         Matcher m = syntax.matcher(text);
         while (m.find()) {
             String tok = m.group();
-            AttributeSet attrs;
-            if (tok.startsWith("//")) {
-                attrs = style(FG_MUTED, false, true);
-            } else if (tok.startsWith("\"") || tok.startsWith("'")) {
-                attrs = style(ACCENT_STR, false, false);
-            } else if (tok.equals("->") || tok.equals("<-") || tok.equals("@") || tok.equals("$")) {
-                attrs = style(ACCENT_OP, true, false);
-            } else if (tok.matches("agar|nahi_to|jab_tak|iske_liye|rukja|jar_rakh|bapas_kar")) {
-                attrs = style(ACCENT_PURP, true, false);
-            } else if (Character.isDigit(tok.charAt(0))) {
-                attrs = style(ACCENT_NUM, false, false);
-            } else {
-                attrs = style(ACCENT_BLUE, true, false);
-            }
-            doc.setCharacterAttributes(m.start(), m.end() - m.start(), attrs, true);
+            Color c = tok.startsWith("//") ? new Color(100, 110, 100)
+                    : (tok.startsWith("\"") || tok.startsWith("'")) ? new Color(170, 65, 20)
+                      : (tok.equals("->") || tok.equals("<-") || tok.equals("@") || tok.equals("$"))
+                        ? new Color(130, 50, 150)
+                        : new Color(40, 70, 180);
+            doc.setCharacterAttributes(m.start(), m.end() - m.start(), color(c), true);
         }
     }
 
-    private AttributeSet style(Color c, boolean bold, boolean italic) {
+    private AttributeSet color(Color c) {
         SimpleAttributeSet set = new SimpleAttributeSet();
         StyleConstants.setForeground(set, c);
-        StyleConstants.setBold(set, bold);
-        StyleConstants.setItalic(set, italic);
         return set;
     }
 
@@ -347,7 +234,6 @@ public class XekromeIDE extends JFrame {
             file = target;
             dirty = false;
             title();
-            statusLabel.setText("Saved " + target.getFileName());
             return true;
         } catch (Exception e) {
             showError(e);
@@ -360,11 +246,9 @@ public class XekromeIDE extends JFrame {
     }
 
     public static void main(String[] args) {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        } catch (Exception ignored) { }
         SwingUtilities.invokeLater(() ->
-            new XekromeIDE(source -> "Mock compiler output").setVisible(true)
+                new XekromeIDE(new NovaCompiler())
+                        .setVisible(true)
         );
     }
 }

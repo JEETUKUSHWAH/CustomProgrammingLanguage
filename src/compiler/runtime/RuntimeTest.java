@@ -34,9 +34,9 @@ public final class RuntimeTest {
         check(syntax.stage() == Stage.ANALYSIS, syntax.toString());
         var nonzero = c.run(program("chap_de @ \"before\"\nbapas_kar 7"), "");
         check(nonzero.stage() == Stage.EXECUTION && nonzero.exitCode() == 7 && nonzero.output().equals("before"), nonzero.toString());
-        var timeout = c.run(program("jab_tak (true) ->\n<-"), "");
+        var timeout = c.run(program("jab_tak (sahi) ->\n<-"), "");
         check(timeout.stage() == Stage.EXECUTION && timeout.diagnostic().contains("timed out"), timeout.toString());
-        var flood = c.run(program("jab_tak (true) ->\nchap_de @ \"0123456789012345678901234567890123456789\"\n<-"), "");
+        var flood = c.run(program("jab_tak (sahi) ->\nchap_de @ \"0123456789012345678901234567890123456789\"\n<-"), "");
         check(flood.stage() == Stage.EXECUTION && flood.diagnostic().contains("Output exceeded"), flood.diagnostic());
         var missingGpp = new NovaCompiler("nova-nonexistent-gpp-xyz", 1000, 1000).run(program("chap_de @ 1"), "");
         check(missingGpp.stage() == Stage.NATIVE_COMPILATION && missingGpp.diagnostic().contains("PATH"), missingGpp.toString());

@@ -1,0 +1,6 @@
+shuru
+    ank x = 10
+    agar (x >= 5) ->
+        chap_de @ "Namaste" @ x
+    <-
+ant

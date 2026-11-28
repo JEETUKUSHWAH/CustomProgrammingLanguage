@@ -21,11 +21,12 @@ public class Lexer {
             Map.entry("maan_le", LET), Map.entry("agar", IF),
             Map.entry("nahi_to", ELSE), Map.entry("jab_tak", WHILE),
             Map.entry("iske_liye", FOR), Map.entry("rukja", BREAK),
-            Map.entry("jar_rakh", CONTINUE), Map.entry("bapas_kar", RETURN),
             Map.entry("sabke_liye", PUBLIC), Map.entry("surakshit", PROTECTED),
             Map.entry("gupt", PRIVATE), Map.entry("chap_de", PRINT),
             Map.entry("value_le", INPUT), Map.entry("bool", BOOL),
-            Map.entry("true", TRUE), Map.entry("false", FALSE)
+            Map.entry("jari_rakh", CONTINUE),
+            Map.entry("sahi", TRUE),
+            Map.entry("galat", FALSE)
     );
 
     public Lexer(String source) {
